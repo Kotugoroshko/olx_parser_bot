@@ -6,7 +6,7 @@ class Advertisement(object):
     def __init__(self):
         self.title = None
         self.location = None
-        self.details = None
+        self.price = None
         self.contacts = None
         self.description = None
         self.url = None
@@ -19,7 +19,7 @@ class Advertisement(object):
         string = (
             f'Title:\t\t{self.title}\n'
             f'Location:\t{self.location}\n'
-            f'Ad details:\t{self.details}\n'
+            f'Ad price:\t{self.price}\n'
             f'Contacts:\t{self.contacts}\n'
             f'Description:\t{description}\n'
             f'URL:\t\t{self.url}\n'
@@ -30,7 +30,7 @@ class Advertisement(object):
         ad = {
             'title': self.title,
             'location': self.location,
-            'details': self.details,
+            'details': self.price,
             'contacts': self.contacts,
             'description': self.description,
             'url': self.url,
