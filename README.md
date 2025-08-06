@@ -1,43 +1,77 @@
-# OLX parser
-Programm that parse full ads infromation (including contacts) from [olx.ua](https://www.olx.ua/ "olx.ua") and saves it in JSON format.
+# OLX Advertisement Scraper (Python Selenium Parser)
 
-## Setup
-Clone the repository and install requirements from ```requirements.txt```.
+## Overview
 
-Go to the ```main.py``` and replace search link as needed on 4th line. 
+This project is a **web scraper for OLX advertisements** using Python and Selenium. It automates a Chrome browser (via the **undetected-chromedriver**) to navigate OLX search result pages, gather details of each advertisement, and save the data in a structured format. The scraper can log into an OLX account (optional, for retrieving contact numbers), scroll through multiple result pages, and extract key information from each ad (title, description, price, location, contact phone, and URL).
 
-For instance, it could be:
-- a category link https://www.olx.ua/zhivotnye/
-- a subcategory link https://www.olx.ua/zhivotnye/sobaki/
-- a query link https://www.olx.ua/list/q-bass-guitar/
-- any  [olx.ua](https://www.olx.ua/ "olx.ua") link that returns list of advertisments
+## Features
 
-Run ```main.py```, output should be like this (phone numbers are not hidden):
+- **Automated OLX Login** using credentials from `access.json`
+- **Multi-page Parsing** with automatic next-page navigation
+- **Ad Details Extraction**: title, description, location, price, contact phone, and URL
+- **Concurrent Scraping** with `asyncio` and `ThreadPoolExecutor`
+- **Data Export** to `ads.json`
+- **Stealth Mode** via `undetected-chromedriver` and random User-Agent
+- **Session Persistence** using a Chrome profile directory
 
+## Requirements
 
-    Start parsing https://www.olx.ua/elektronika/
-    ###################################[ Page 1 ]###################################
-    ------------------------------------ Ad #1 -------------------------------------
-    Title:		Лазер крест, точка.
-    Location:	Запорожье, Запорожская область, Шевченковский
-    Ad details:	Опубликовано с мобильного в 20:57, 9 февраля 2020, Номер объявления: 521729194
-    Contacts:	['068 xxx 1180']
-    Description:	Лазер новый, мощность 150 мВт, длина волны 648nM, напряжение 5V, рабочий ток 210 мА.
-    Рабочая температура + - 50'С.
-    Ресурс работы...
-    URL:		https://www.olx.ua/obyavlenie/lazer-krest-tochka-IDzj7B0.html#4c76411eb6;promoted
-    
-    ------------------------------------ Ad #2 -------------------------------------
-    Title:		ЗАРЯДКА USB на/для/к iPhone11Pro10XS Max8XR7+6S5C4iPad3mini2мини1Айпад
-    Location:	Киев, Киевская область, Голосеевский
-    Ad details:	Добавлено: в 18:15, 24 января 2020, Номер объявления: 525284910
-    Contacts:	['063 xxx 3999', '067 xxx 4433', '095 xxx 9444']
-    Description:	Apple 5W USB Power Adapter MD813ZM/A в коробке = 199.99 грн.
-    
-    Гарантия 6 месяцев!
-    
-    Технические характеристики:
-    Apple USB Power A...
-    URL:		https://www.olx.ua/obyavlenie/zaryadka-usb-na-dlya-k-iphone11pro10xs-max8xr7-6s5c4ipad3mini2mini1aypad-IDzy2Bg.html#4c76411eb6;promoted
+- Python 3.8+
+- Google Chrome installed
+- OLX account (optional for phone number scraping)
+- Install dependencies:
+```bash
+pip install undetected-chromedriver selenium fake-useragent
+```
+Setup:
+Clone or download the project.
 
-Press ```Ctrl+C``` to end parsing and save all changes into file ```ads.json``` in current directory.
+Create an access.json file:
+
+json access.json:
+
+{
+    "email": "your_email@example.com",
+    "password": "your_password"
+}
+Ensure Chrome is installed and accessible.
+
+Usage:
+
+import asyncio
+from olxparser import OLXParser, login_olx
+
+search_url = "https://www.olx.ua/d/uk/elektronika/"
+parser = OLXParser(search_url)
+
+if login_olx(parser.driver, "access.json"):
+    print("Logged in successfully")
+else:
+    print("Proceeding without login")
+
+asyncio.run(parser.parse())
+parser.save_ads("ads.json")
+Output
+Example ads.json:
+
+json ads.json:
+
+[
+    {
+        "title": "PlayStation 5 Console – 825GB, Like New",
+        "description": "Selling a barely used PS5...",
+        "location": "Kyiv, Ukraine",
+        "price": "12 000 UAH",
+        "contacts": ["+380123456789"],
+        "url": "https://www.olx.ua/d/uk/obyavlenie/playstation-5-console-IDxxxxxx.html"
+    }
+]
+Notes
+OLX may block or rate-limit scraping
+
+Site updates may require selector adjustments
+
+Persistent profile avoids re-login
+
+Disclaimer
+For educational use only. Follow OLX's Terms of Service.
